@@ -1,6 +1,6 @@
 # comparacion-lineas-c
 
-
+En el presente proyecto vamos a comparar los algoritmos de fuerza bruta, incremental, una 2da version de incremental, Bresenham (Punto medio) y otro de Bresenham hecho en asm.
 
 ## Getting started
 
