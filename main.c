@@ -15,6 +15,8 @@ struct Linea {
 
 };
 
+void fuerza_bruta(long x0, long y0, long x1, long y1);
+
 int main(int argc, char *argv[]) {
 
     //printf("Cantidad = %d\n", argc);
@@ -148,11 +150,28 @@ int main(int argc, char *argv[]) {
 
         tabla[i].y1 = rand() % resolucion;
 
+    }
+
+        for (long i = 0; i < lineas; i++) {
+
         printf("(%ld, %ld) -> (%ld, %ld)\n",
 
                tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
 
+        fuerza_bruta(tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+
     }
+
+    // Varias pruebas de distintas lineas
+
+
+    //fuerza_bruta(0, 1, 3, 2);
+    //fuerza_bruta(2, 0, 2, 4);
+    //fuerza_bruta(2, 4, 2, 0);
+    //fuerza_bruta(3, 2, 0, 1);
+    //fuerza_bruta(0, 0, 1, 3);
+    //fuerza_bruta(1, 3, 0, 0);
+    //fuerza_bruta(0, 3, 1, 0);
 
     free(tabla);
 
