@@ -180,18 +180,48 @@ int main(int argc, char *argv[]) {
 
     }
 
+    FILE *imagen = fopen("fuerza_bruta.ppm", "w");
+
+    if (imagen == NULL) {
+
+        perror("No se pudo abrir fuerza_bruta.ppm");
+
+        free(framebuffer);
+        free(tabla);
+
+        return 1;
+
+    }
+
+    fprintf(imagen, "P3\n%zu %zu\n255\n", lado, lado);
+
     for (size_t y = 0; y < lado; y++) {
 
         for (size_t x = 0; x < lado; x++) {
 
             size_t posicion = y * lado + x;
-            putchar(framebuffer[posicion] == 255 ? '#' : '.');
+            unsigned valor = framebuffer[posicion];
+
+            fprintf(imagen, "%u %u %u ", valor, valor, valor);
 
         }
 
-        putchar('\n');
+        fprintf(imagen, "\n");
 
     }
+
+    if (fclose(imagen) == EOF) {
+
+        perror("No se pudo guardar fuerza_bruta.ppm");
+
+        free(framebuffer);
+        free(tabla);
+
+        return 1;
+
+    }
+
+    printf("Imagen guardada en fuerza_bruta.ppm\n");
 
     free(framebuffer);
     free(tabla);
