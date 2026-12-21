@@ -6,21 +6,17 @@
 struct Linea {
 
     long x0;
-
     long y0;
 
     long x1;
-
     long y1;
 
 };
 
-void fuerza_bruta(long x0, long y0, long x1, long y1);
+void fuerza_bruta(long x0, long y0, long x1, long y1,
+                  unsigned char *framebuffer, size_t lado);
 
 int main(int argc, char *argv[]) {
-
-    //printf("Cantidad = %d\n", argc);
-    //printf("Programa = %s\n", argv[0]);
 
     if (argc != 4) {
 
@@ -143,36 +139,61 @@ int main(int argc, char *argv[]) {
     for (long i = 0; i < lineas; i++) {
 
         tabla[i].x0 = rand() % resolucion;
-
         tabla[i].y0 = rand() % resolucion;
 
         tabla[i].x1 = rand() % resolucion;
-
         tabla[i].y1 = rand() % resolucion;
 
     }
 
-        for (long i = 0; i < lineas; i++) {
+    if ((uintmax_t)resolucion > SIZE_MAX / (uintmax_t)resolucion) {
 
-        printf("(%ld, %ld) -> (%ld, %ld)\n",
+        printf("La resolucion es demasiado grande para el framebuffer\n");
 
-               tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+        free(tabla);
 
-        fuerza_bruta(tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+        return 1;
 
     }
 
-    // Varias pruebas de distintas lineas
+    size_t lado = (size_t)resolucion;
 
+    unsigned char *framebuffer = calloc(lado * lado, sizeof *framebuffer);
 
-    //fuerza_bruta(0, 1, 3, 2);
-    //fuerza_bruta(2, 0, 2, 4);
-    //fuerza_bruta(2, 4, 2, 0);
-    //fuerza_bruta(3, 2, 0, 1);
-    //fuerza_bruta(0, 0, 1, 3);
-    //fuerza_bruta(1, 3, 0, 0);
-    //fuerza_bruta(0, 3, 1, 0);
+    if (framebuffer == NULL) {
 
+        printf("No se pudo reservar el framebuffer\n");
+
+        free(tabla);
+
+        return 1;
+
+    }
+
+    for (long i = 0; i < lineas; i++) {
+
+        printf("(%ld, %ld) -> (%ld, %ld)\n",
+               tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+
+        fuerza_bruta(tabla[i].x0, tabla[i].y0,
+                     tabla[i].x1, tabla[i].y1, framebuffer, lado);
+
+    }
+
+    for (size_t y = 0; y < lado; y++) {
+
+        for (size_t x = 0; x < lado; x++) {
+
+            size_t posicion = y * lado + x;
+            putchar(framebuffer[posicion] == 255 ? '#' : '.');
+
+        }
+
+        putchar('\n');
+
+    }
+
+    free(framebuffer);
     free(tabla);
 
     return 0;
