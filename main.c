@@ -1,9 +1,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
+#include <stdint.h>
+
+struct Linea {
+
+    long x0;
+
+    long y0;
+
+    long x1;
+
+    long y1;
+
+};
 
 int main(int argc, char *argv[]) {
-    
+
     //printf("Cantidad = %d\n", argc);
     //printf("Programa = %s\n", argv[0]);
 
@@ -28,7 +41,7 @@ int main(int argc, char *argv[]) {
         return 1;
 
     }
-    
+
     if (*fin != '\0') {
 
         printf("Resolucion invalida\n");
@@ -79,7 +92,7 @@ int main(int argc, char *argv[]) {
 
     errno = 0;
 
-    long veces = strtol(argv[3], &fin, 10); 
+    long veces = strtol(argv[3], &fin, 10);
 
     if (errno == ERANGE) {
 
@@ -107,5 +120,67 @@ int main(int argc, char *argv[]) {
 
     printf("Veces = %ld\n", veces);
 
+    if ((uintmax_t)lineas > SIZE_MAX / sizeof(struct Linea)) {
+
+        printf("La cantidad de lineas es demasiado grande\n");
+
+        return 1;
+
+    }
+
+    struct Linea *tabla = malloc((size_t)lineas * sizeof(struct Linea));
+
+    if (tabla == NULL) {
+
+        printf("No se pudo reservar memoria para las lineas\n");
+
+        return 1;
+
+    }
+
+    for (long i = 0; i < lineas; i++) {
+
+        tabla[i].x0 = rand() % resolucion;
+
+        tabla[i].y0 = rand() % resolucion;
+
+        tabla[i].x1 = rand() % resolucion;
+
+        tabla[i].y1 = rand() % resolucion;
+
+        printf("(%ld, %ld) -> (%ld, %ld)\n",
+
+               tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+
+    }
+
+    free(tabla);
+
     return 0;
 }
+
+
+
+
+//    struct Linea tabla[2];
+//
+//    tabla[0].x0 = 0;
+//    tabla[0].y0 = 1;
+//
+//    tabla[0].x1 = 4;
+//    tabla[0].y1 = 3;
+//
+//    tabla[1].x0 = 2;
+//    tabla[1].y0 = 0;
+//    tabla[1].x1 = 2;
+//    tabla[1].y1 = 4;
+//
+//    for (int i = 0; i < 2; i++) {
+//
+//        printf("(%ld, %ld) -> (%ld, %ld)\n",
+//                tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+//
+//    };
+//
+//    return 0;
+//}
