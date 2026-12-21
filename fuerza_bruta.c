@@ -1,22 +1,9 @@
 #include <math.h>
 #include <stdlib.h>
 
-static void plot(long x, long y, unsigned char *framebuffer, size_t lado) {
-
-    if (x < 0 || y < 0 || (size_t)x >= lado || (size_t)y >= lado) {
-
-        return;
-
-    }
-
-    size_t posicion = (size_t)y * lado + (size_t)x;
-
-    framebuffer[posicion] = 255;
-
-}
-
 void fuerza_bruta(long x0, long y0, long x1, long y1,
-                  unsigned char *framebuffer, size_t lado) {
+                  unsigned char *framebuffer, size_t lado,
+                  void (*plot)(long, long, unsigned char *, size_t)) {
 
     if (x0 == x1) {
 

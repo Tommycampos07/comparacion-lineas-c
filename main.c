@@ -2,19 +2,27 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <stdint.h>
-
-struct Linea {
-
-    long x0;
-    long y0;
-
-    long x1;
-    long y1;
-
-};
+#include <limits.h>
+#include "lineas.h"
 
 void fuerza_bruta(long x0, long y0, long x1, long y1,
-                  unsigned char *framebuffer, size_t lado);
+                  unsigned char *framebuffer, size_t lado,
+                  void (*plot)(long, long, unsigned char *, size_t));
+
+int mostrar_grafica(const struct Linea *tabla, long lineas, int lado);
+
+static void plot_framebuffer(long x, long y,
+                  unsigned char *framebuffer, size_t lado) {
+
+    if (x < 0 || y < 0 || (size_t)x >= lado || (size_t)y >= lado) {
+
+        return;
+    }    
+
+    size_t posicion = (size_t)y * lado + (size_t)x;
+    framebuffer[posicion] = 255;
+
+}
 
 int main(int argc, char *argv[]) {
 
@@ -51,6 +59,14 @@ int main(int argc, char *argv[]) {
     if (resolucion <= 0) {
 
         printf("La resolucion tiene que ser mayor a 0\n");
+
+        return 1;
+
+    }
+
+    if (resolucion > INT_MAX) {
+
+        printf("La resolucion es demasiado grande para la ventana\n");
 
         return 1;
 
@@ -176,7 +192,8 @@ int main(int argc, char *argv[]) {
                tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
 
         fuerza_bruta(tabla[i].x0, tabla[i].y0,
-                     tabla[i].x1, tabla[i].y1, framebuffer, lado);
+                     tabla[i].x1, tabla[i].y1, framebuffer, lado,
+                     plot_framebuffer);
 
     }
 
@@ -224,9 +241,12 @@ int main(int argc, char *argv[]) {
     printf("Imagen guardada en fuerza_bruta.ppm\n");
 
     free(framebuffer);
+
+    int resultado = mostrar_grafica(tabla, lineas, (int)resolucion);
+
     free(tabla);
 
-    return 0;
+    return resultado;
 }
 
 
