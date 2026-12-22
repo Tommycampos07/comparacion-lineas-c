@@ -3,13 +3,8 @@
 #include <errno.h>
 #include <stdint.h>
 #include <limits.h>
+#include <string.h>
 #include "lineas.h"
-
-void fuerza_bruta(long x0, long y0, long x1, long y1,
-                  unsigned char *framebuffer, size_t lado,
-                  void (*plot)(long, long, unsigned char *, size_t));
-
-int mostrar_grafica(const struct Linea *tabla, long lineas, int lado);
 
 static void plot_framebuffer(long x, long y,
                   unsigned char *framebuffer, size_t lado) {
@@ -20,16 +15,64 @@ static void plot_framebuffer(long x, long y,
     }    
 
     size_t posicion = (size_t)y * lado + (size_t)x;
+
     framebuffer[posicion] = 255;
 
 }
 
 static void plot_vacio(long x, long y,
                        unsigned char *framebuffer, size_t lado) {
+
     (void)x;
     (void)y;
     (void)framebuffer;
     (void)lado;
+
+}
+
+static int guardar_ppm(const char *nombre,
+                       unsigned char *framebuffer, size_t lado) {
+
+    FILE *imagen = fopen(nombre, "w");
+
+    if (imagen == NULL) {
+
+        perror("No se pudo abrir la imagen");
+
+        return 1;
+
+    }
+
+    fprintf(imagen, "P3\n%zu %zu\n255\n", lado, lado);
+
+    for (size_t y = 0; y < lado; y++) {
+
+        for (size_t x = 0; x < lado; x++) {
+
+            size_t posicion = y * lado + x;
+            unsigned valor = framebuffer[posicion];
+
+            fprintf(imagen, "%u %u %u ", valor, valor, valor);
+
+        }
+
+        fprintf(imagen, "\n");
+
+    }
+
+    int error = ferror(imagen);
+
+    if (fclose(imagen) == EOF || error) {
+
+        printf("No se pudo guardar %s\n", nombre);
+
+        return 1;
+
+    }
+
+    printf("Imagen guardada en %s\n", nombre);
+
+    return 0;
 
 }
 
@@ -195,32 +238,45 @@ int main(int argc, char *argv[]) {
 
     }
 
+     // Fuerza bruta con plot vacio
+
     for (long i = 0; i < lineas; i++) {
 
         fuerza_bruta(tabla[i].x0, tabla[i].y0,
                      tabla[i].x1, tabla[i].y1,
                      NULL, lado, plot_vacio);
-                     
+
     }
 
-    printf("Pasada con plot vacio completada\n");
+    printf("Fuerza bruta con plot vacio completada\n");
+
+    // Incremental con plot vacio
+
+    for (long i = 0; i < lineas; i++) {
+
+        incremental(tabla[i].x0, tabla[i].y0,
+                    tabla[i].x1, tabla[i].y1,
+                    NULL, lado, plot_vacio);
+
+    }
+
+    printf("Incremental con plot vacio completado\n");
+
+    // Fuerza bruta en framebuffer
 
     for (long i = 0; i < lineas; i++) {
 
         printf("(%ld, %ld) -> (%ld, %ld)\n",
-               tabla[i].x0, tabla[i].y0, tabla[i].x1, tabla[i].y1);
+               tabla[i].x0, tabla[i].y0,
+               tabla[i].x1, tabla[i].y1);
 
         fuerza_bruta(tabla[i].x0, tabla[i].y0,
-                     tabla[i].x1, tabla[i].y1, framebuffer, lado,
-                     plot_framebuffer);
+                     tabla[i].x1, tabla[i].y1,
+                     framebuffer, lado, plot_framebuffer);
 
     }
 
-    FILE *imagen = fopen("fuerza_bruta.ppm", "w");
-
-    if (imagen == NULL) {
-
-        perror("No se pudo abrir fuerza_bruta.ppm");
+    if (guardar_ppm("fuerza_bruta.ppm", framebuffer, lado) != 0) {
 
         free(framebuffer);
         free(tabla);
@@ -229,26 +285,21 @@ int main(int argc, char *argv[]) {
 
     }
 
-    fprintf(imagen, "P3\n%zu %zu\n255\n", lado, lado);
+    // Limpiar el framebuffer
 
-    for (size_t y = 0; y < lado; y++) {
+    memset(framebuffer, 0, lado * lado);
 
-        for (size_t x = 0; x < lado; x++) {
+    // Incremental en framebuffer
 
-            size_t posicion = y * lado + x;
-            unsigned valor = framebuffer[posicion];
+    for (long i = 0; i < lineas; i++) {
 
-            fprintf(imagen, "%u %u %u ", valor, valor, valor);
-
-        }
-
-        fprintf(imagen, "\n");
+        incremental(tabla[i].x0, tabla[i].y0,
+                    tabla[i].x1, tabla[i].y1,
+                    framebuffer, lado, plot_framebuffer);
 
     }
 
-    if (fclose(imagen) == EOF) {
-
-        perror("No se pudo guardar fuerza_bruta.ppm");
+    if (guardar_ppm("incremental.ppm", framebuffer, lado) != 0) {
 
         free(framebuffer);
         free(tabla);
@@ -256,8 +307,6 @@ int main(int argc, char *argv[]) {
         return 1;
 
     }
-
-    printf("Imagen guardada en fuerza_bruta.ppm\n");
 
     free(framebuffer);
 

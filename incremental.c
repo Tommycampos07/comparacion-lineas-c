@@ -1,0 +1,89 @@
+#include <math.h>
+#include <stdlib.h>
+
+void incremental(long x0, long y0, long x1, long y1,
+                 unsigned char *framebuffer, size_t lado,
+                 void (*plot)(long, long, unsigned char *, size_t)) {
+
+    if (x0 == x1) {
+
+        if (y0 > y1) {
+
+            long temporal = y0;
+
+            y0 = y1;
+            y1 = temporal;
+
+        }
+
+        for (long y = y0; y <= y1; y++) {
+
+            plot(x0, y, framebuffer, lado);
+
+        }
+
+        return;
+    }
+
+    if (labs(y1 - y0) > labs(x1 - x0)) {
+
+        if (y0 > y1) {
+
+            long temporal = y0;
+
+            y0 = y1;
+            y1 = temporal;
+
+            temporal = x0;
+
+            x0 = x1;
+            x1 = temporal;
+
+        }
+
+        double cambio_x_por_y = (double)(x1 - x0) / (y1 - y0);
+
+        double x = x0;
+
+        for (long y = y0; y <= y1; y++) {
+
+            long x_pixel = lround(x);
+
+            plot(x_pixel, y, framebuffer, lado);
+
+            x += cambio_x_por_y;
+
+        }
+
+        return;
+    }
+
+    if (x0 > x1) {
+
+        long temporal = x0;
+
+        x0 = x1;
+        x1 = temporal;
+
+        temporal = y0;
+
+        y0 = y1;
+        y1 = temporal;
+
+    }
+
+    double m = (double)(y1 - y0) / (x1 - x0);
+
+    double y = y0;
+
+    for (long x = x0; x <= x1; x++) {
+
+        long y_pixel = lround(y);
+
+        plot(x, y_pixel, framebuffer, lado);
+
+        y += m;
+
+    }
+
+}
