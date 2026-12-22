@@ -1,5 +1,6 @@
 #include <math.h>
 #include <stdlib.h>
+#include "lineas.h"
 
 void fuerza_bruta(long x0, long y0, long x1, long y1,
                   unsigned char *framebuffer, size_t lado,
@@ -47,7 +48,8 @@ void fuerza_bruta(long x0, long y0, long x1, long y1,
 
             double x = x0 + cambio_x_por_y * (y - y0);
 
-            long x_pixel = lround(x);
+            long x_pixel = redondear_coordenada(
+                x, x0, x1 - x0, y - y0, y1 - y0);
 
             plot(x_pixel, y, framebuffer, lado);
 
@@ -76,7 +78,8 @@ void fuerza_bruta(long x0, long y0, long x1, long y1,
 
         double y = y0 + m * (x - x0);
 
-        long y_pixel = lround(y);
+        long y_pixel = redondear_coordenada(
+            y, y0, y1 - y0, x - x0, x1 - x0);
 
         plot(x, y_pixel, framebuffer, lado);
 

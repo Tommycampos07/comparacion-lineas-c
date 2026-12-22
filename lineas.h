@@ -2,6 +2,8 @@
 #define LINEAS_H
 
 #include <stddef.h>
+#include <math.h>
+#include <stdint.h>
 
 struct Linea {
 
@@ -20,6 +22,27 @@ void incremental(long x0, long y0, long x1, long y1,
                  unsigned char *framebuffer, size_t lado,
                  void (*plot)(long, long, unsigned char *, size_t));
 
+void incremental_v2(long x0, long y0, long x1, long y1,
+                    unsigned char *framebuffer, size_t lado,
+                    void (*plot)(long, long, unsigned char *, size_t));
+
 int mostrar_grafica(const struct Linea *tabla, long lineas, int lado);
+
+static inline long redondear_coordenada(double valor, long inicio, long delta,
+                                 long i, long pasos) {
+    if (pasos % 2 == 0) {
+
+        int64_t numerador = (int64_t)inicio * pasos + (int64_t)i * delta;
+
+        if (numerador % pasos == pasos / 2) {
+
+            return (long)(numerador / pasos + 1);
+
+        }
+
+    }
+
+    return lround(valor);
+}
 
 #endif
