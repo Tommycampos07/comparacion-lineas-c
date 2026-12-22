@@ -5,10 +5,7 @@
 static SDL_Window *ventana;
 static SDL_Surface *superficie;
 static int cerrar;
-
-void fuerza_bruta(long x0, long y0, long x1, long y1,
-                  unsigned char *framebuffer, size_t lado,
-                  void (*plot)(long, long, unsigned char *, size_t));
+static Uint32 color_actual;
 
 static void plot_grafico(long x, long y,
                          unsigned char *framebuffer, size_t lado) {
@@ -27,9 +24,8 @@ static void plot_grafico(long x, long y,
     }
 
     SDL_Rect pixel = {(int)x, (int)y, 1, 1};
-    Uint32 blanco = SDL_MapRGB(superficie->format, 255, 255, 255);
 
-    SDL_FillRect(superficie, &pixel, blanco);
+    SDL_FillRect(superficie, &pixel, color_actual);
     SDL_UpdateWindowSurfaceRects(ventana, &pixel, 1);
     SDL_Delay(15);
 }
@@ -65,6 +61,8 @@ int mostrar_grafica(const struct Linea *tabla, long lineas, int lado) {
     SDL_FillRect(superficie, NULL, negro);
     SDL_UpdateWindowSurface(ventana);
 
+    color_actual = SDL_MapRGB(superficie->format, 255, 255, 255);
+
     for (long i = 0; i < lineas && !cerrar; i++) {
         fuerza_bruta(tabla[i].x0, tabla[i].y0,
                      tabla[i].x1, tabla[i].y1,
@@ -72,6 +70,36 @@ int mostrar_grafica(const struct Linea *tabla, long lineas, int lado) {
     }
 
     SDL_Event evento;
+
+        if (!cerrar) {
+        SDL_SetWindowTitle(ventana, "Fuerza bruta - Espacio para continuar");
+
+        while (!cerrar) {
+
+            if (SDL_WaitEvent(&evento) == 0 || evento.type == SDL_QUIT) {
+
+                cerrar = 1;
+
+            } else if (evento.type == SDL_KEYDOWN &&
+
+                       evento.key.keysym.sym == SDLK_SPACE) {
+
+                break;
+                
+            }
+        }
+    }
+
+    if (!cerrar) {
+        SDL_SetWindowTitle(ventana, "Incremental");
+        color_actual = SDL_MapRGB(superficie->format, 255, 0, 0);
+
+        for (long i = 0; i < lineas && !cerrar; i++) {
+            incremental(tabla[i].x0, tabla[i].y0,
+                        tabla[i].x1, tabla[i].y1,
+                        NULL, (size_t)lado, plot_grafico);
+        }
+    }
 
     while (!cerrar && SDL_WaitEvent(&evento)) {
         if (evento.type == SDL_QUIT) {
