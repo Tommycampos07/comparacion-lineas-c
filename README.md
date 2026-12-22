@@ -4,10 +4,11 @@ En el presente proyecto vamos a comparar los algoritmos de fuerza bruta, increme
 
 ## Estado actual
 
-El programa recibe la resolución, la cantidad de líneas y la cantidad de repeticiones como argumentos. Genera una tabla de segmentos con extremos pseudoaleatorios y reutiliza esa misma tabla para las dos salidas implementadas de fuerza bruta.
+El programa recibe la resolución, la cantidad de líneas y la cantidad de repeticiones como argumentos. Genera una tabla de segmentos con extremos pseudoaleatorios y reutiliza esa misma tabla para los tres modos implementados de fuerza bruta.
 
 - `fuerza_bruta.ppm` guarda la imagen final en formato PPM (P3).
 - La ventana SDL2 muestra cómo se construyen los segmentos píxel por píxel.
+- El modo con `plot` vacío recorre la tabla y calcula los píxeles sin guardarlos ni mostrarlos.
 
 Se probó en Ubuntu nativo que el archivo PPM y la ventana muestran los mismos segmentos. En esta versión, cada salida recorre la tabla una vez. El argumento de repeticiones se valida y se imprime, y se incorporará al ejecutar las mediciones.
 
@@ -27,7 +28,6 @@ Los argumentos del ejemplo son una resolución de 200 × 200 píxeles, dos segme
 
 ## Pendientes
 
-- Agregar el modo con `plot` vacío.
 - Implementar incremental, incremental V2 y Bresenham en archivos separados.
 - Comparar los píxeles de los cuatro algoritmos usando la misma tabla.
 - Integrar los colores por algoritmo y la pausa por teclado entre ellos, conservando el dibujo en la ventana.

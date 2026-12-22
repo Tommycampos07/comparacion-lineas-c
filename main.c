@@ -24,6 +24,15 @@ static void plot_framebuffer(long x, long y,
 
 }
 
+static void plot_vacio(long x, long y,
+                       unsigned char *framebuffer, size_t lado) {
+    (void)x;
+    (void)y;
+    (void)framebuffer;
+    (void)lado;
+
+}
+
 int main(int argc, char *argv[]) {
 
     if (argc != 4) {
@@ -185,6 +194,16 @@ int main(int argc, char *argv[]) {
         return 1;
 
     }
+
+    for (long i = 0; i < lineas; i++) {
+
+        fuerza_bruta(tabla[i].x0, tabla[i].y0,
+                     tabla[i].x1, tabla[i].y1,
+                     NULL, lado, plot_vacio);
+                     
+    }
+
+    printf("Pasada con plot vacio completada\n");
 
     for (long i = 0; i < lineas; i++) {
 
