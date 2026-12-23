@@ -26,6 +26,10 @@ void incremental_v2(long x0, long y0, long x1, long y1,
                     unsigned char *framebuffer, size_t lado,
                     void (*plot)(long, long, unsigned char *, size_t));
 
+void bresenham(long x0, long y0, long x1, long y1,
+               unsigned char *framebuffer, size_t lado,
+               void (*plot)(long, long, unsigned char *, size_t));
+
 int mostrar_grafica(const struct Linea *tabla, long lineas, int lado);
 
 static inline long redondear_coordenada(double valor, long inicio, long delta,

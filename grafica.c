@@ -124,8 +124,46 @@ int mostrar_grafica(const struct Linea *tabla, long lineas, int lado) {
             incremental_v2(tabla[i].x0, tabla[i].y0,
                            tabla[i].x1, tabla[i].y1,
                            NULL, (size_t)lado, plot_grafico);
-                           
+
         }
+    }
+
+    if (!cerrar) {
+
+        SDL_SetWindowTitle(ventana, "Incremental V2 - Espacio para continuar");
+
+        while (!cerrar) {
+
+            if (SDL_WaitEvent(&evento) == 0 || evento.type == SDL_QUIT) {
+
+                cerrar = 1;
+
+            } else if (evento.type == SDL_KEYDOWN &&
+
+                       evento.key.keysym.sym == SDLK_SPACE) {
+
+                break;
+
+            }
+        }
+    }
+
+    if (!cerrar) {
+
+        SDL_SetWindowTitle(ventana, "Bresenham");
+
+        printf("Dibujando Bresenham\n");
+
+        color_actual = SDL_MapRGB(superficie->format, 0, 128, 255);
+
+        for (long i = 0; i < lineas && !cerrar; i++) {
+
+            bresenham(tabla[i].x0, tabla[i].y0,
+                      tabla[i].x1, tabla[i].y1,
+                      NULL, (size_t)lado, plot_grafico);
+
+        }
+        
     }
 
     while (!cerrar && SDL_WaitEvent(&evento)) {

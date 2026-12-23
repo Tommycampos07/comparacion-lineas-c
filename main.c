@@ -272,6 +272,16 @@ int main(int argc, char *argv[]) {
 
     printf("Incremental V2 con plot vacio completado\n");
 
+    for (long i = 0; i < lineas; i++) {
+
+        bresenham(tabla[i].x0, tabla[i].y0,
+                  tabla[i].x1, tabla[i].y1,
+                  NULL, lado, plot_vacio);
+                  
+    }
+
+    printf("Bresenham con plot vacio completado\n");
+
     // Fuerza bruta en framebuffer
 
     for (long i = 0; i < lineas; i++) {
@@ -332,6 +342,22 @@ int main(int argc, char *argv[]) {
         free(tabla);
         return 1;
 
+    }
+
+    memset(framebuffer, 0, lado * lado);
+
+    for (long i = 0; i < lineas; i++) {
+
+        bresenham(tabla[i].x0, tabla[i].y0,
+                  tabla[i].x1, tabla[i].y1,
+                  framebuffer, lado, plot_framebuffer);
+                  
+    }
+
+    if (guardar_ppm("bresenham.ppm", framebuffer, lado) != 0) {
+        free(framebuffer);
+        free(tabla);
+        return 1;
     }
 
     free(framebuffer);
